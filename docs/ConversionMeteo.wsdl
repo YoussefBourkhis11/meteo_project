@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="ConversionMeteo" targetNamespace="http://meteo.example.com/conversion"
+  xmlns:tns="http://meteo.example.com/conversion" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns="http://schemas.xmlsoap.org/wsdl/">
+  <types>
+    <xsd:schema targetNamespace="http://meteo.example.com/conversion" elementFormDefault="qualified">
+      <xsd:element name="celsiusEnFahrenheit"><xsd:complexType><xsd:sequence>
+        <xsd:element name="temperature" type="xsd:double"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="celsiusEnFahrenheitResponse"><xsd:complexType><xsd:sequence>
+        <xsd:element name="resultat" type="xsd:double"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="indiceConfort"><xsd:complexType><xsd:sequence>
+        <xsd:element name="temperature" type="xsd:double"/>
+        <xsd:element name="humidite" type="xsd:double"/>
+        <xsd:element name="vent" type="xsd:double"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="indiceConfortResponse"><xsd:complexType><xsd:sequence>
+        <xsd:element name="message" type="xsd:string"/>
+      </xsd:sequence></xsd:complexType></xsd:element>
+    </xsd:schema>
+  </types>
+  <message name="celsiusEnFahrenheitIn"><part name="parameters" element="tns:celsiusEnFahrenheit"/></message>
+  <message name="celsiusEnFahrenheitOut"><part name="parameters" element="tns:celsiusEnFahrenheitResponse"/></message>
+  <message name="indiceConfortIn"><part name="parameters" element="tns:indiceConfort"/></message>
+  <message name="indiceConfortOut"><part name="parameters" element="tns:indiceConfortResponse"/></message>
+  <portType name="ConversionMeteoPortType">
+    <operation name="celsiusEnFahrenheit">
+      <input message="tns:celsiusEnFahrenheitIn"/><output message="tns:celsiusEnFahrenheitOut"/>
+    </operation>
+    <operation name="indiceConfort">
+      <input message="tns:indiceConfortIn"/><output message="tns:indiceConfortOut"/>
+    </operation>
+  </portType>
+  <binding name="ConversionMeteoBinding" type="tns:ConversionMeteoPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="celsiusEnFahrenheit">
+      <soap:operation soapAction="http://meteo.example.com/conversion/celsiusEnFahrenheit"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="indiceConfort">
+      <soap:operation soapAction="http://meteo.example.com/conversion/indiceConfort"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+  <service name="ConversionMeteoService">
+    <port name="ConversionMeteoPort" binding="tns:ConversionMeteoBinding">
+      <soap:address location="http://localhost:3000/soap"/>
+    </port>
+  </service>
+</definitions>

@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: API Météo (REST)
+  description: >
+    API REST du mini-projet Application Météo. Elle appelle l'API OpenWeatherMap côté serveur
+    et gère les villes favorites de l'utilisateur (CRUD).
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Serveur local
+tags:
+  - name: Météo
+  - name: Favoris
+paths:
+  /meteo/{ville}:
+    get:
+      tags: [Météo]
+      summary: Météo actuelle et prévisions sur 5 jours d'une ville
+      parameters:
+        - name: ville
+          in: path
+          required: true
+          schema: { type: string }
+          example: Tunis
+      responses:
+        '200':
+          description: Données météo utiles
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Meteo' }
+        '404':
+          description: Ville introuvable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erreur' }
+        '502':
+          description: Erreur de l'API météo externe (clé invalide, quota...)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erreur' }
+  /favoris:
+    get:
+      tags: [Favoris]
+      summary: Lister les villes favorites
+      responses:
+        '200':
+          description: Liste des favoris
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Favori' }
+    post:
+      tags: [Favoris]
+      summary: Ajouter une ville favorite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FavoriInput' }
+      responses:
+        '201':
+          description: Favori créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Favori' }
+        '400':
+          description: Ville manquante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erreur' }
+        '409':
+          description: Ville déjà en favoris
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erreur' }
+  /favoris/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    put:
+      tags: [Favoris]
+      summary: Modifier une ville favorite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FavoriInput' }
+      responses:
+        '200':
+          description: Favori modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Favori' }
+        '400':
+          description: Ville manquante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erreur' }
+        '404':
+          description: Favori introuvable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erreur' }
+    delete:
+      tags: [Favoris]
+      summary: Supprimer une ville favorite
+      responses:
+        '204':
+          description: Supprimé
+        '404':
+          description: Favori introuvable
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erreur' }
+components:
+  schemas:
+    Prevision:
+      type: object
+      properties:
+        date: { type: string, format: date, example: '2026-11-25' }
+        temperature: { type: number, example: 20.4 }
+        description: { type: string, example: ciel dégagé }
+        icone: { type: string, example: 01d }
+    Meteo:
+      type: object
+      properties:
+        ville: { type: string, example: Tunis }
+        pays: { type: string, example: TN }
+        temperature: { type: number, description: Température en °C, example: 21 }
+        description: { type: string, example: ciel dégagé }
+        icone: { type: string, example: 01n }
+        humidite: { type: integer, description: Humidité en %, example: 59 }
+        vent: { type: number, description: Vitesse du vent en km/h, example: 4.1 }
+        pression: { type: integer, description: Pression en hPa, example: 1023 }
+        previsions:
+          type: array
+          maxItems: 5
+          items: { $ref: '#/components/schemas/Prevision' }
+    Favori:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        ville: { type: string, example: Tunis }
+    FavoriInput:
+      type: object
+      required: [ville]
+      properties:
+        ville: { type: string, example: Paris }
+    Erreur:
+      type: object
+      properties:
+        erreur: { type: string, example: Ville introuvable }

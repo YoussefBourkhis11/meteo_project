@@ -1,0 +1,602 @@
+{
+  "info": {
+    "name": "Météo - SOA (REST + SOAP)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "REST",
+      "item": [
+        {
+          "name": "GET météo - Tunis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('données détaillées', () => { pm.expect(j).to.have.property('temperature'); pm.expect(j).to.have.property('humidite'); pm.expect(j).to.have.property('vent'); pm.expect(j).to.have.property('pression'); });",
+                  "pm.test('prévisions <= 5 jours', () => pm.expect(j.previsions.length).to.be.within(1,5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/meteo/Tunis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meteo",
+                "Tunis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET météo - ville inconnue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/meteo/villeinexistantexyz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meteo",
+                "villeinexistantexyz"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET favoris",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('tableau', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favoris",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoris"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST favoris - créer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('favId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/favoris",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoris"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ville\":\"Paris\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST favoris - doublon",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/favoris",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoris"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ville\":\"Paris\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST favoris - ville vide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/favoris",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoris"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ville\":\"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT favoris - modifier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('ville modifiée', () => pm.expect(pm.response.json().ville).to.eql('Lyon'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/favoris/{{favId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoris",
+                "{{favId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ville\":\"Lyon\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE favoris - supprimer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favoris/{{favId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoris",
+                "{{favId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE favoris - déjà supprimé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favoris/{{favId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favoris",
+                "{{favId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SOAP ConversionMeteo",
+      "item": [
+        {
+          "name": "GET WSDL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('contient ConversionMeteo', () => pm.expect(pm.response.text()).to.include('ConversionMeteo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/soap?wsdl",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "soap"
+              ],
+              "query": [
+                {
+                  "key": "wsdl",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "celsiusEnFahrenheit - 21°C",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('réponse contient 69.8', () => pm.expect(pm.response.text()).to.include(\"69.8\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://meteo.example.com/conversion/celsiusEnFahrenheit"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/soap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "soap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:m=\"http://meteo.example.com/conversion\">\n  <soap:Body>\n    <m:celsiusEnFahrenheit><m:temperature>21</m:temperature></m:celsiusEnFahrenheit>\n  </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "celsiusEnFahrenheit - 0°C",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('réponse contient 32', () => pm.expect(pm.response.text()).to.include(\"32\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://meteo.example.com/conversion/celsiusEnFahrenheit"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/soap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "soap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:m=\"http://meteo.example.com/conversion\">\n  <soap:Body>\n    <m:celsiusEnFahrenheit><m:temperature>0</m:temperature></m:celsiusEnFahrenheit>\n  </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "indiceConfort - agréable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('réponse contient Conditions agréables', () => pm.expect(pm.response.text()).to.include(\"Conditions agréables\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://meteo.example.com/conversion/indiceConfort"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/soap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "soap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:m=\"http://meteo.example.com/conversion\">\n  <soap:Body>\n    <m:indiceConfort><m:temperature>21</m:temperature><m:humidite>59</m:humidite><m:vent>4.1</m:vent></m:indiceConfort>\n  </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "indiceConfort - très froid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('réponse contient Très froid', () => pm.expect(pm.response.text()).to.include(\"Très froid\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://meteo.example.com/conversion/indiceConfort"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/soap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "soap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:m=\"http://meteo.example.com/conversion\">\n  <soap:Body>\n    <m:indiceConfort><m:temperature>2</m:temperature><m:humidite>80</m:humidite><m:vent>10</m:vent></m:indiceConfort>\n  </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "indiceConfort - chaud et lourd",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('réponse contient Chaud et lourd', () => pm.expect(pm.response.text()).to.include(\"Chaud et lourd\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://meteo.example.com/conversion/indiceConfort"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/soap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "soap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:m=\"http://meteo.example.com/conversion\">\n  <soap:Body>\n    <m:indiceConfort><m:temperature>30</m:temperature><m:humidite>80</m:humidite><m:vent>5</m:vent></m:indiceConfort>\n  </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "favId",
+      "value": ""
+    }
+  ]
+}
